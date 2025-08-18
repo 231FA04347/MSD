@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Nutrition Coaching Platform | User Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="description" content="Personal nutrition coaching dashboard with goals, streaks, achievements, reports, and professional consultation history." />
+<style>
+/* ---------- Root Theme Tokens ---------- */
+:root {
+  --bg: #0f1115;
+  --bg-alt: #161a21;
+  --bg-accent: #1f2530;
+  --card: #222a35;
+  --card-alt: #293241;
+  --border: #2f3a47;
+  --text: #f5f8fb;
+  --text-dim: #afbac6;
+  --primary: #5e8bff;
+  --primary-accent: #8fb0ff;
+  --danger: #ff6b6b;
+  --success: #2ecc71;
+  --warn: #f4c542;
+  --gradient: linear-gradient(135deg,#5e8bff,#7f53ff 45%,#ff6bd6);
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --transition: 140ms cubic-bezier(.4,.14,.3,1);
+  --shadow-1: 0 2px 4px -1px rgba(0,0,0,.35),0 4px 16px -2px rgba(0,0,0,.25);
+  --shadow-focus: 0 0 0 3px rgba(94,139,255,.35);
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html,body { margin:0; padding:0; background:var(--bg); color:var(--text); min-height:100%; }
+body {
+  display:grid;
+  grid-template-columns:250px 1fr;
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"sidebar header" "sidebar main";
+  overflow-x:hidden;
+}
+@media (max-width: 960px){
+  body {
+    grid-template-columns:100%;
+    grid-template-areas:"header" "main";
+  }
+  nav.sidebar {
+    position:fixed;
+    inset:0 40% 0 0;
+    max-width:320px;
+    transform:translateX(-105%);
+    transition:transform var(--transition);
+    z-index:999;
+    box-shadow:0 0 0 100vmax rgba(0,0,0,0);
+  }
+  nav.sidebar.open {
+    transform:translateX(0);
+    box-shadow:0 0 0 100vmax rgba(0,0,0,.55);
+  }
+  .sidebar-toggle { display:inline-flex; }
+}
+a { color:var(--primary-accent); text-decoration:none; }
+a:hover,a:focus { text-decoration:underline; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-track { background:var(--bg-alt); }
+::-webkit-scrollbar-thumb { background:#334055; border-radius:99px; }
+::-webkit-scrollbar-thumb:hover { background:#42536b; }
+
+/* Sidebar */
+.sidebar-toggle {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:10px 14px;
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  cursor:pointer;
+  font-weight:600;
+  gap:8px;
+  align-items:center;
+  font-size:.95rem;
+  box-shadow:var(--shadow-1);
+}
+.sidebar-toggle:focus-visible { outline:none; box-shadow:var(--shadow-focus); }
+nav.sidebar {
+  grid-area:sidebar;
+  background:var(--bg-alt);
+  display:flex;
+  flex-direction:column;
+  padding:20px 18px 28px;
+  gap:28px;
+  border-right:1px solid var(--border);
+}
+.sidebar .brand { display:flex; gap:12px; align-items:center; font-weight:700; letter-spacing:.5px; font-size:1.05rem; background:var(--gradient); -webkit-background-clip:text; color:transparent; user-select:none; }
+.sidebar .nav-group { display:flex; flex-direction:column; gap:6px; }
+.sidebar .nav-group a {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 14px;
+  border-radius:var(--radius-sm);
+  font-size:.9rem;
+  font-weight:500;
+  letter-spacing:.3px;
+  color:var(--text-dim);
+  position:relative;
+  transition:background var(--transition), color var(--transition);
+}
+.sidebar .nav-group a.active,
+.sidebar .nav-group a:hover { background:var(--bg-accent); color:var(--text); }
+.sidebar .bottom { margin-top:auto; font-size:.7rem; opacity:.6; line-height:1.4; }
+
+/* Header */
+header.topbar {
+  grid-area:header;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:14px 28px;
+  background:var(--bg-alt);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+header .search {
+  flex:1;
+  display:flex;
+  max-width:460px;
+  background:var(--bg-accent);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:6px 14px;
+  gap:10px;
+  align-items:center;
+}
+header .search input {
+  background:transparent;
+  border:none;
+  color:var(--text);
+  flex:1;
+  font-size:.9rem;
+  font-family:inherit;
+}
+header .search input:focus { outline:none; }
+.badge {
+  background:var(--card-alt);
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:.65rem;
+  font-weight:600;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  border:1px solid var(--border);
+}
+.mode-toggle {
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:8px 12px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--text-dim);
+  font-size:.8rem;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  transition:background var(--transition), color var(--transition);
+}
+.mode-toggle:hover { background:var(--bg-accent); color:var(--text); }
+.user-mini {
+  display:flex; align-items:center; gap:10px;
+  padding:4px 10px 4px 4px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:999px;
+  cursor:pointer;
+  transition:background var(--transition);
+}
+.user-mini:hover { background:var(--card-alt); }
+.user-mini img {
+  width:38px; height:38px; border-radius:50%; object-fit:cover;
+  border:2px solid var(--bg-accent);
+}
+
+/* Main layout */
+main {
+  grid-area:main;
+  padding:26px min(5vw,60px) 80px;
+  display:flex;
+  flex-direction:column;
+  gap:32px;
+}
+
+/* Generic components */
+.section-grid { display:grid; gap:26px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); align-items:start; }
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 20px 22px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  min-height:120px;
+  box-shadow:var(--shadow-1);
+}
+.card.gradient { background:linear-gradient(145deg,#1d2531,#202b3b 40%,#1e1f2e 60%); }
+.card-header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+.card-header h3 { margin:0; font-size:1rem; font-weight:600; letter-spacing:.4px; }
+.card-header .actions { display:flex; gap:6px; }
+.icon-btn {
+  background:var(--bg-accent);
+  border:1px solid var(--border);
+  width:34px; height:34px;
+  display:grid; place-items:center;
+  border-radius:var(--radius-sm);
+  color:var(--text-dim);
+  cursor:pointer;
+  font-size:.85rem;
+  transition:background var(--transition), color var(--transition);
+}
+.icon-btn:hover { color:var(--text); background:var(--card-alt); }
+
+/* Profile block */
+.profile { display:flex; gap:20px; flex-wrap:wrap; align-items:stretch; }
+.profile .avatar-wrapper { position:relative; width:128px; flex:0 0 128px; }
+.profile .avatar-wrapper img {
+  width:100%; height:128px; object-fit:cover;
+  border-radius:var(--radius-lg);
+  border:3px solid var(--bg-accent);
+  box-shadow:0 4px 18px -4px rgba(0,0,0,.6);
+}
+.profile .avatar-wrapper .status-dot {
+  position:absolute; bottom:8px; right:8px;
+  width:20px; height:20px;
+  background:var(--success);
+  border:3px solid var(--card);
+  border-radius:50%;
+  box-shadow:0 0 0 3px rgba(46,204,113,.35);
+  animation:pulse 2.7s linear infinite;
+}
+@keyframes pulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.3); opacity:.4; } }
+.profile .info { flex:1; display:flex; flex-direction:column; gap:8px; min-width:220px; }
+.profile .info h2 { margin:0; font-size:1.35rem; font-weight:600; letter-spacing:.5px; }
+.profile .info .bio { font-size:.85rem; line-height:1.5; color:var(--text-dim); }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.tag {
+  background:var(--bg-accent); color:var(--text-dim);
+  font-size:.65rem; letter-spacing:.5px; padding:5px 10px 4px;
+  border-radius:999px; border:1px solid var(--border);
+  text-transform:uppercase; font-weight:600;
+}
+
+/* Progress */
+.progress-group { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+.progress { display:flex; flex-direction:column; gap:6px; }
+.progress .meta {
+  display:flex; justify-content:space-between;
+  font-size:.7rem; letter-spacing:.5px;
+  text-transform:uppercase; color:var(--text-dim);
+}
+.progress-bar {
+  height:10px; background:var(--bg-accent);
+  border:1px solid var(--border);
+  border-radius:10px; overflow:hidden; position:relative;
+}
+.progress-bar span {
+  display:block; height:100%;
+  background:var(--gradient);
+  width:var(--value,0%);
+  position:relative;
+  animation:loadBar 1100ms ease forwards;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+@keyframes loadBar { from { width:0; } }
+
+/* Metrics */
+.metrics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
+.metric {
+  background:var(--card-alt);
+  border:1px solid var(--border);
+  padding:14px 14px 16px;
+  border-radius:var(--radius-sm);
+  display:flex; flex-direction:column; gap:4px;
+  position:relative; overflow:hidden;
+}
+.metric:before {
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(circle at 120% -30%, rgba(255,255,255,.12), transparent 60%), radial-gradient(circle at -10% 110%, rgba(255,255,255,.08), transparent 70%);
+  opacity:.6; pointer-events:none;
+}
+.metric h4 { margin:0; font-size:.65rem; letter-spacing:.55px; font-weight:600; text-transform:uppercase; color:var(--text-dim); }
+.metric .value { font-size:1.35rem; line-height:1.1; font-weight:600; letter-spacing:.5px; }
+.metric small { font-size:.6rem; letter-spacing:.4px; color:var(--text-dim); }
+
+/* Inline chart */
+.inline-chart { height:40px; display:flex; gap:4px; align-items:flex-end; margin-top:2px; }
+.inline-chart span {
+  flex:1;
+  background:linear-gradient(180deg,var(--primary-accent),var(--primary) 60%);
+  border-radius:4px 4px 2px 2px;
+  position:relative;
+  animation:grow 900ms ease;
+}
+.inline-chart span:nth-child(odd){ background:linear-gradient(180deg,#ff6bd6,#7f53ff 60%); }
+@keyframes grow { from { transform:scaleY(0); opacity:0; } }
+
+/* Achievements */
+.achievements { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+.badge-card {
+  background:var(--card-alt);
+  border:1px solid var(--border);
+  padding:14px 12px 12px;
+  border-radius:var(--radius-sm);
+  display:flex; flex-direction:column; gap:8px;
+  position:relative;
+  transition:transform var(--transition), background var(--transition);
+  cursor:default;
+}
+.badge-card:hover { transform:translateY(-4px); background:#2f3948; }
+.badge-icon {
+  width:42px; height:42px; border-radius:12px;
+  background:var(--gradient);
+  display:grid; place-items:center;
+  font-size:1.1rem; font-weight:600; color:#fff;
+  box-shadow:0 4px 12px -2px rgba(0,0,0,.45);
+}
+.badge-card h5 { margin:0; font-size:.8rem; letter-spacing:.4px; font-weight:600; }
+.badge-card p { margin:0; font-size:.6rem; line-height:1.3; color:var(--text-dim); }
+
+/* Streak */
+.streak { display:flex; flex-direction:column; gap:18px; }
+.streak-wheel {
+  width:160px; height:160px; position:relative;
+  background:conic-gradient(var(--primary) calc(var(--percent,0)*1%), #25303d 0);
+  border-radius:50%; display:grid; place-items:center;
+  margin:0 auto;
+  box-shadow:inset 0 0 0 8px #1e2731, 0 6px 20px -4px rgba(0,0,0,.5);
+}
+.streak-wheel:after {
+  content:""; width:110px; height:110px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:50%;
+  box-shadow:0 0 0 4px #1c242f;
+}
+.streak-wheel .inner {
+  position:absolute; display:flex; flex-direction:column; align-items:center; z-index:2; text-align:center;
+}
+.streak-wheel .inner .days {
+  font-size:2.1rem; font-weight:700; letter-spacing:1px;
+  background:var(--gradient); -webkit-background-clip:text; color:transparent;
+}
+.streak-wheel .inner small { font-size:.6rem; letter-spacing:.4px; text-transform:uppercase; color:var(--text-dim); }
+
+/* Table */
+.table-wrapper { overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--card-alt); }
+table { border-collapse:collapse; width:100%; min-width:640px; font-size:.75rem; }
+thead { background:#2d3744; }
+thead th {
+  text-align:left; font-weight:600; letter-spacing:.6px;
+  font-size:.6rem; padding:12px 14px; text-transform:uppercase;
+  color:var(--text-dim);
+}
+tbody tr { border-top:1px solid var(--border); transition:background var(--transition); }
+tbody tr:hover { background:#2a333f; }
+tbody td { padding:12px 14px; vertical-align:top; line-height:1.3; }
+.status-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--bg-accent); border:1px solid var(--border);
+  color:var(--text-dim); font-size:.55rem;
+  padding:5px 10px 4px; border-radius:999px;
+  text-transform:uppercase; letter-spacing:.5px; font-weight:600;
+}
+.status-pill.success { background:rgba(46,204,113,.07); border-color:rgba(46,204,113,.4); color:var(--success); }
+.status-pill.pending { background:rgba(244,197,66,.08); border-color:rgba(244,197,66,.5); color:var(--warn); }
+
+/* Meals */
+.meals-list { display:flex; flex-direction:column; gap:14px; }
+.meal {
+  display:grid; grid-template-columns:52px 1fr auto;
+  gap:14px; align-items:center;
+  background:var(--card-alt);
+  border:1px solid var(--border);
+  padding:10px 14px;
+  border-radius:var(--radius-sm);
+  position:relative; overflow:hidden;
+}
+.meal:before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 60%);
+  pointer-events:none;
+}
+.meal .thumb {
+  width:52px; height:52px; border-radius:12px;
+  background:#323f4f; display:grid; place-items:center;
+  font-size:.9rem; font-weight:600; color:var(--primary-accent);
+}
+.meal h6 { margin:0 0 2px; font-size:.8rem; letter-spacing:.4px; }
+.meal p { margin:0; font-size:.6rem; color:var(--text-dim); line-height:1.3; }
+.meal .kcal {
+  font-size:.7rem; color:var(--text-dim); font-weight:600; letter-spacing:.4px;
+  background:var(--bg-accent); padding:6px 10px 5px;
+  border-radius:999px; border:1px solid var(--border);
+}
+
+/* NEW: Feature grid / About / Contact styling */
+.section-title {
+  margin:0 0 18px;
+  font-size:1.4rem;
+  font-weight:600;
+  letter-spacing:.6px;
+  background:var(--gradient);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.features-grid {
+  display:grid;
+  gap:24px;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+}
+.feature-card {
+  background:var(--card-alt);
+  border:1px solid var(--border);
+  padding:18px 18px 20px;
+  border-radius:var(--radius);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  position:relative;
+  overflow:hidden;
+  transition:transform var(--transition), background var(--transition), border-color var(--transition);
+}
+.feature-card:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 120% -10%,rgba(255,255,255,.15),transparent 65%),
+    linear-gradient(140deg,rgba(255,255,255,.07),transparent 40%);
+  opacity:.5;
+  pointer-events:none;
+}
+.feature-card:hover {
+  transform:translateY(-6px);
+  background:#304055;
+  border-color:#3d4c5d;
+}
+.feature-icon {
+  width:54px; height:54px;
+  background:var(--gradient);
+  border-radius:16px;
+  display:grid; place-items:center;
+  font-size:1.35rem;
+  box-shadow:0 6px 18px -4px rgba(0,0,0,.5);
+  color:#fff;
+}
+.feature-card h4 { margin:0; font-size:.95rem; letter-spacing:.4px; }
+.feature-card p { margin:0; font-size:.7rem; line-height:1.45; color:var(--text-dim); }
+
+.about-wrapper { display:grid; gap:32px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+.about-block {
+  background:var(--card-alt);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px 22px 26px;
+  display:flex; flex-direction:column; gap:14px;
+  position:relative;
+  overflow:hidden;
+}
+.about-block h4 { margin:0; font-size:1rem; letter-spacing:.4px; font-weight:600; }
+.about-block p { margin:0; font-size:.75rem; line-height:1.55; color:var(--text-dim); }
+.about-block ul {
+  margin:0; padding-left:18px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.about-block ul li {
+  font-size:.7rem; line-height:1.4; color:var(--text-dim);
+}
+.highlight-badge {
+  align-self:flex-start;
+  background:var(--gradient);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:.55rem;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  font-weight:600;
+  color:#fff;
+}
+
+.contact-grid {
+  display:grid;
+  gap:26px;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+}
+.contact-card {
+  background:var(--card-alt);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 20px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  position:relative;
+  overflow:hidden;
+}
+.contact-card h4 { margin:0; font-size:.95rem; font-weight:600; }
+.contact-card p { margin:0; font-size:.7rem; line-height:1.5; color:var(--text-dim); }
+.contact-methods { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+.contact-methods a, .contact-methods span {
+  font-size:.68rem;
+  letter-spacing:.4px;
+  color:var(--primary-accent);
+  background:var(--bg-accent);
+  padding:8px 12px 7px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  text-decoration:none;
+  transition:background var(--transition), color var(--transition);
+}
+.contact-methods a:hover { background:#334055; color:#fff; }
+
+.contact-form {
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:24px 24px 28px;
+  border-radius:var(--radius);
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  box-shadow:var(--shadow-1);
+}
+.contact-form h4 { margin:0; font-size:1rem; letter-spacing:.4px; }
+.form-row { display:flex; gap:16px; flex-wrap:wrap; }
+.form-control {
+  flex:1 1 220px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:180px;
+}
+.form-control label {
+  font-size:.6rem;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  font-weight:600;
+  color:var(--text-dim);
+}
+.form-control input,
+.form-control textarea,
+.form-control select {
+  background:var(--bg-accent);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  font:inherit;
+  color:var(--text);
+  font-size:.8rem;
+  resize:vertical;
+  min-height:44px;
+  transition:border-color var(--transition), background var(--transition);
+}
+.form-control textarea { min-height:120px; }
+.form-control input:focus,
+.form-control textarea:focus,
+.form-control select:focus {
+  outline:none;
+  border-color:var(--primary-accent);
+  box-shadow:0 0 0 2px rgba(94,139,255,.25);
+}
+.submit-btn {
+  align-self:flex-start;
+  background:var(--gradient);
+  color:#fff;
+  font-size:.75rem;
+  letter-spacing:.6px;
+  font-weight:600;
+  padding:12px 22px 11px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  text-transform:uppercase;
+  box-shadow:0 6px 18px -4px rgba(0,0,0,.6);
+  position:relative;
+  overflow:hidden;
+}
+.submit-btn:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%);
+  opacity:0;
+  transition:opacity 400ms;
+}
+.submit-btn:hover:before { opacity:.25; }
+
+/* Footer */
+footer { text-align:center; font-size:.6rem; letter-spacing:.4px; color:var(--text-dim); opacity:.5; margin-top:20px; }
+
+/* Focus states */
+a:focus-visible,
+.icon-btn:focus-visible,
+.mode-toggle:focus-visible,
+.meal:focus-visible,
+.submit-btn:focus-visible {
+  outline:none;
+  box-shadow:var(--shadow-focus);
+}
+
+/* Light theme */
+body.light {
+  --bg:#f5f7fb;
+  --bg-alt:#ffffff;
+  --bg-accent:#edf0f5;
+  --card:#ffffff;
+  --card-alt:#f2f5f9;
+  --border:#d7dde5;
+  --text:#151b24;
+  --text-dim:#5a6a7f;
+  --shadow-1:0 2px 4px -1px rgba(15,20,30,.08),0 4px 16px -2px rgba(15,20,30,.06);
+  --shadow-focus:0 0 0 3px rgba(94,139,255,.35);
+  color-scheme:light;
+}
+body.light .badge-icon { color:#fff; }
+body.light .streak-wheel { box-shadow:inset 0 0 0 8px #e6eaf0, 0 6px 20px -4px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<nav class="sidebar" aria-label="Sidebar Navigation">
+  <div class="brand">
+    <span style="font-size:1.4rem">🥗</span>
+    <span>Nutrition Coach</span>
+  </div>
+  <div class="nav-group" role="menu">
+    <a href="#profile" class="active" role="menuitem">🏠 Home</a>
+    <a href="#features" role="menuitem">✨ Features</a>
+    <a href="#about" role="menuitem">ℹ️ About</a>
+    <a href="#contact" role="menuitem">📨 Contact</a>
+  </div>
+  <div class="bottom">
+    <strong>Version:</strong> 1.1.0<br/>
+    Personalized nutrition analytics & coaching platform.
+  </div>
+</nav>
+
+<header class="topbar">
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">☰ Menu</button>
+  <div class="search" role="search">
+    <span style="font-size:.85rem;opacity:.6;">🔍</span>
+    <input type="search" placeholder="Search meals, reports, consultations..." aria-label="Search dashboard">
+  </div>
+  <div class="badge">Beta</div>
+  <button class="mode-toggle" id="modeToggle" aria-pressed="false">🌗 Theme</button>
+  <div class="user-mini" title="Account menu">
+    <img src="https://via.placeholder.com/80x80.png?text=YOU" alt="Profile avatar">
+    <span style="font-size:.75rem;font-weight:600;">You</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Profile & Goals -->
+  <section class="card gradient" id="profile">
+    <div class="profile">
+      <div class="avatar-wrapper">
+        <img src="https://via.placeholder.com/300x300.png?text=User" alt="User profile picture">
+        <div class="status-dot" title="Active"></div>
+      </div>
+      <div class="info">
+        <h2>Athena Carter</h2>
+        <div class="bio">
+          Passionate about longevity & balanced performance. Working towards a sustainable 15% body fat with improved metabolic flexibility.
+        </div>
+        <div class="tag-row">
+          <span class="tag">Goal: Recomposition</span>
+          <span class="tag">Lifestyle: Active</span>
+          <span class="tag">Target: -0.5kg/week</span>
+          <span class="tag">Consult: Bi-weekly</span>
+        </div>
+
+        <div class="progress-group" aria-label="Goal Progress Indicators">
+          <div class="progress">
+            <div class="meta">
+              <span>Weight Goal</span>
+              <span>62.3 / 58 kg</span>
+            </div>
+            <div class="progress-bar" aria-hidden="true"><span style="--value:72.5%"></span></div>
+          </div>
+          <div class="progress">
+            <div class="meta">
+              <span>Body Fat %</span>
+              <span>22% / 18%</span>
+            </div>
+            <div class="progress-bar"><span style="--value:55%"></span></div>
+          </div>
+          <div class="progress">
+            <div class="meta">
+              <span>Protein Intake</span>
+              <span>118g / 140g</span>
+            </div>
+            <div class="progress-bar"><span style="--value:84%"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Metrics & Streak & Achievements & Meals & Reports -->
+  <section class="section-grid">
+    <div class="card" aria-labelledby="metricsTitle">
+      <div class="card-header">
+        <h3 id="metricsTitle">Daily Metrics</h3>
+        <div class="actions">
+          <button class="icon-btn" title="Refresh" aria-label="Refresh metrics">⟳</button>
+          <button class="icon-btn" title="Settings" aria-label="Metric settings">⚙</button>
+        </div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <h4>Calories</h4>
+            <div class="value">1,420</div>
+          <small>of 2,050 kcal</small>
+          <div class="progress-bar" style="height:6px;"><span style="--value:69%"></span></div>
+        </div>
+        <div class="metric">
+          <h4>Carbs</h4>
+          <div class="value">132g</div>
+          <small>of 210g</small>
+          <div class="progress-bar" style="height:6px;"><span style="--value:63%"></span></div>
+        </div>
+        <div class="metric">
+          <h4>Protein</h4>
+          <div class="value">118g</div>
+          <small>of 140g</small>
+          <div class="progress-bar" style="height:6px;"><span style="--value:84%"></span></div>
+        </div>
+        <div class="metric">
+          <h4>Fats</h4>
+          <div class="value">42g</div>
+          <small>of 65g</small>
+          <div class="progress-bar" style="height:6px;"><span style="--value:64%"></span></div>
+        </div>
+        <div class="metric">
+          <h4>Fiber</h4>
+          <div class="value">19g</div>
+          <small>of 28g</small>
+          <div class="progress-bar" style="height:6px;"><span style="--value:68%"></span></div>
+        </div>
+        <div class="metric">
+          <h4>Hydration</h4>
+          <div class="value">1.9L</div>
+          <small>of 3.0L</small>
+          <div class="progress-bar" style="height:6px;"><span style="--value:63%"></span></div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:.65rem;letter-spacing:.5px;color:var(--text-dim);text-transform:uppercase;font-weight:600;">7-Day Weight Trend</span>
+          <span style="font-size:.6rem;color:var(--text-dim);">Kg</span>
+        </div>
+        <div class="inline-chart" aria-hidden="true">
+          <span style="height:40%"></span>
+          <span style="height:55%"></span>
+          <span style="height:50%"></span>
+          <span style="height:60%"></span>
+          <span style="height:58%"></span>
+          <span style="height:56%"></span>
+          <span style="height:54%"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" aria-labelledby="streakTitle">
+      <div class="card-header">
+        <h3 id="streakTitle">Daily Streak</h3>
+        <div class="actions">
+          <button class="icon-btn" aria-label="View streak history">📈</button>
+        </div>
+      </div>
+      <div class="streak">
+        <div class="streak-wheel" style="--percent:86;">
+          <div class="inner">
+            <div class="days">23</div>
+            <small>Day Streak</small>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:.7rem;color:var(--text-dim);line-height:1.35;">
+          Keep going! You are 2 days away from your personal best streak (25).
+        </div>
+      </div>
+    </div>
+
+    <div class="card" aria-labelledby="achievementsTitle">
+      <div class="card-header">
+        <h3 id="achievementsTitle">Achievements</h3>
+        <div class="actions">
+          <button class="icon-btn" aria-label="Achievement details">🏅</button>
+        </div>
+      </div>
+      <div class="achievements">
+        <div class="badge-card">
+          <div class="badge-icon">🔥</div>
+          <h5>Calorie Control</h5>
+          <p>Stayed within target 5 consecutive days.</p>
+        </div>
+        <div class="badge-card">
+          <div class="badge-icon">💧</div>
+          <h5>Hydration Hero</h5>
+          <p>Met hydration goal 10 times this month.</p>
+        </div>
+        <div class="badge-card">
+          <div class="badge-icon">🥗</div>
+          <h5>Clean Plate</h5>
+          <p>Logged every meal for a full week.</p>
+        </div>
+        <div class="badge-card">
+          <div class="badge-icon">💪</div>
+          <h5>Protein Pro</h5>
+          <p>Reached protein target 80% of days.</p>
+        </div>
+        <div class="badge-card">
+          <div class="badge-icon">🧘</div>
+          <h5>Balanced Mind</h5>
+          <p>Maintained stress-neutral nutritional pattern.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" aria-labelledby="mealsTitle">
+      <div class="card-header">
+        <h3 id="mealsTitle">Upcoming / Logged Meals</h3>
+        <div class="actions">
+          <button class="icon-btn" aria-label="Add meal">＋</button>
+        </div>
+      </div>
+      <div class="meals-list">
+        <div class="meal" tabindex="0">
+          <div class="thumb">BF</div>
+          <div>
+            <h6>Oats + Berries Bowl</h6>
+            <p>Rolled oats, almond milk, chia, blueberries, cinnamon.</p>
+          </div>
+          <div class="kcal">310 kcal</div>
+        </div>
+        <div class="meal" tabindex="0">
+          <div class="thumb">LN</div>
+          <div>
+            <h6>Grilled Salmon Salad</h6>
+            <p>Salmon, mixed greens, avocado, olive oil lemon dressing.</p>
+          </div>
+          <div class="kcal">480 kcal</div>
+        </div>
+        <div class="meal" tabindex="0">
+          <div class="thumb">SN</div>
+          <div>
+            <h6>Greek Yogurt + Nuts</h6>
+            <p>High-protein yogurt, walnuts, honey drizzle.</p>
+          </div>
+          <div class="kcal">210 kcal</div>
+        </div>
+        <div class="meal" tabindex="0">
+          <div class="thumb">DN</div>
+          <div>
+            <h6>Lean Chicken Bowl</h6>
+            <p>Brown rice, grilled chicken, broccoli, tahini sauce.</p>
+          </div>
+          <div class="kcal">540 kcal</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" aria-labelledby="reportsTitle" style="grid-column:1/-1;">
+      <div class="card-header">
+        <h3 id="reportsTitle">Consultation Reports & History</h3>
+        <div class="actions">
+          <button class="icon-btn" aria-label="Export reports">⬇</button>
+          <button class="icon-btn" aria-label="Filter reports">🔍</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table aria-describedby="reportsTitle">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Consultation</th>
+              <th>Professional</th>
+              <th>Summary</th>
+              <th>Status</th>
+              <th>Next Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2025-08-14</td>
+              <td>Nutrition Review</td>
+              <td>Dr. Lin</td>
+              <td>Macro distribution improved; adjust fiber & hydration.</td>
+              <td><span class="status-pill success">Completed</span></td>
+              <td>Increase fiber to 30g</td>
+            </tr>
+            <tr>
+              <td>2025-08-07</td>
+              <td>Progress Check</td>
+              <td>Coach Sam</td>
+              <td>Weight trending downward; maintain current plan.</td>
+              <td><span class="status-pill success">Completed</span></td>
+              <td>Maintain calorie deficit</td>
+            </tr>
+            <tr>
+              <td>2025-08-01</td>
+              <td>Initial Strategy</td>
+              <td>Coach Sam</td>
+              <td>Set baseline metrics; define recomposition goal.</td>
+              <td><span class="status-pill success">Completed</span></td>
+              <td>Weekly weigh-ins</td>
+            </tr>
+            <tr>
+              <td>2025-08-21</td>
+              <td>Hydration Focus</td>
+              <td>Dr. Lin</td>
+              <td>Review hydration adaptation & electrolyte balance.</td>
+              <td><span class="status-pill pending">Scheduled</span></td>
+              <td>Prepare 3-day log</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW: FEATURES SECTION -->
+  <section id="features">
+    <h2 class="section-title">Platform Features</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h4>Adaptive Analytics</h4>
+        <p>Real-time recalculation of macro & calorie targets based on adherence, rate of change and metabolic feedback.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h4>Smart Meal Engine</h4>
+        <p>Generates meal ideas using your pantry list, dietary rules, and micronutrient gaps—fully personalizable.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🩺</div>
+        <h4>Expert Consultations</h4>
+        <p>Secure consultation history, notes, and action items with follow-up reminders and progress tagging.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔥</div>
+        <h4>Streak Motivation</h4>
+        <p>Behavior streaks & achievement badges engineered to encourage consistency over perfection.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h4>Privacy First</h4>
+        <p>All personal metrics processed with zero-trust design principles and granular consent controls.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚙️</div>
+        <h4>Integration Ready</h4>
+        <p>API-friendly structure for wearables, smart scales, hydration sensors and HRV readiness dashboards.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW: ABOUT SECTION -->
+  <section id="about">
+    <h2 class="section-title">About The Platform</h2>
+    <div class="about-wrapper">
+      <div class="about-block">
+        <span class="highlight-badge">Mission</span>
+        <h4>Empower Sustainable Change</h4>
+        <p>We built this platform to move users from short-term diet cycles to evidence-based sustainable recalibration—optimizing performance, healthspan and relationship with food.</p>
+      </div>
+      <div class="about-block">
+        <h4>Core Principles</h4>
+        <ul>
+          <li>Consistency beats intensity.</li>
+          <li>Data must illuminate, not overwhelm.</li>
+          <li>Nutritional personalization > generic plans.</li>
+          <li>Feedback loops accelerate adaptation.</li>
+        </ul>
+        <p>Every feature is evaluated against these principles before release.</p>
+      </div>
+      <div class="about-block">
+        <h4>Coaching Philosophy</h4>
+        <p>We combine quantified nutrition with contextual coaching. Objective metrics (macros, trends) are blended with subjective inputs (energy, mood) for a holistic readiness index.</p>
+        <p style="font-size:.65rem;color:var(--text-dim);">Future roadmap includes circadian rhythm alignment & micronutrient depletion tracking.</p>
+      </div>
+      <div class="about-block">
+        <h4>Security & Trust</h4>
+        <p>Encrypted storage, minimal retention policies, and transparent consent flows ensure your data remains yours. Export or delete at any time—no lock-in.</p>
+        <ul>
+          <li>Fine-grained sharing tokens</li>
+          <li>Hashed consultation notes</li>
+          <li>Rolling audit trails</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW: CONTACT SECTION -->
+  <section id="contact">
+    <h2 class="section-title">Contact & Support</h2>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h4>Support Channels</h4>
+        <p>Need help or want to suggest a feature? Reach out through any of these verified channels.</p>
+        <div class="contact-methods">
+          <a href="mailto:support@example.com">✉️ Email Support</a>
+          <a href="https://example.com/discord" target="_blank" rel="noopener">💬 Community Chat</a>
+          <a href="https://example.com/docs" target="_blank" rel="noopener">📘 Documentation</a>
+          <span style="background:var(--bg-accent);">🕒 Hours: 09:00–18:00 UTC</span>
+        </div>
+      </div>
+      <div class="contact-card">
+        <h4>Consultation Inquiries</h4>
+        <p>For professional nutrition consult scheduling, provide your availability and goal focus area.</p>
+        <div class="contact-methods">
+          <a href="#contactForm">🗓 Book Request</a>
+          <a href="tel:+10000000000">📞 +1 000 000 0000</a>
+          <span style="background:var(--bg-accent);">⏱ Response &lt; 24h</span>
+        </div>
+      </div>
+      <div class="contact-card">
+        <h4>Status & Updates</h4>
+        <p>Service uptime, incident history and upcoming maintenance windows published in real-time.</p>
+        <div class="contact-methods">
+          <a href="https://status.example.com" target="_blank" rel="noopener">📡 Status Page</a>
+          <a href="https://example.com/changelog" target="_blank" rel="noopener">🧾 Changelog</a>
+          <a href="https://example.com/roadmap" target="_blank" rel="noopener">🗺 Roadmap</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form" id="contactForm" aria-labelledby="contactFormTitle">
+      <h4 id="contactFormTitle">Send Us A Message</h4>
+      <form onsubmit="event.preventDefault(); simulateContactSubmit(this);" novalidate>
+        <div class="form-row">
+          <div class="form-control">
+            <label for="cName">Name</label>
+            <input id="cName" name="name" type="text" placeholder="Your full name" required>
+          </div>
+          <div class="form-control">
+            <label for="cEmail">Email</label>
+            <input id="cEmail" name="email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-control">
+            <label for="cType">Topic</label>
+            <select id="cType" name="type" required>
+              <option value="">Select...</option>
+              <option>General Support</option>
+              <option>Feature Request</option>
+              <option>Consultation</option>
+              <option>Account/Data</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-control" style="flex:1 1 100%;">
+          <label for="cMsg">Message</label>
+          <textarea id="cMsg" name="message" placeholder="How can we help?" required></textarea>
+        </div>
+        <button class="submit-btn" type="submit">
+          <span>Submit</span> 🚀
+        </button>
+        <div id="contactStatus" style="font-size:.65rem;color:var(--text-dim);min-height:14px;"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> Nutrition Coaching Platform. All rights reserved.
+  </footer>
+</main>
+
+<script>
+/* Theme toggle */
+const modeToggle = document.getElementById('modeToggle');
+modeToggle.addEventListener('click', () => {
+  const light = document.body.classList.toggle('light');
+  modeToggle.setAttribute('aria-pressed', light ? 'true' : 'false');
+  localStorage.setItem('nc_theme', light ? 'light' : 'dark');
+});
+(function initTheme(){
+  const saved = localStorage.getItem('nc_theme');
+  if(saved === 'light') {
+    document.body.classList.add('light');
+    modeToggle.setAttribute('aria-pressed','true');
+  }
+})();
+
+/* Sidebar toggle for mobile */
+const sidebar = document.querySelector('.sidebar');
+document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+});
+
+/* Close sidebar click outside */
+document.addEventListener('click', e => {
+  if(window.innerWidth <= 960 && sidebar.classList.contains('open')) {
+    if(!sidebar.contains(e.target) && e.target.id !== 'sidebarToggle') {
+      sidebar.classList.remove('open');
+    }
+  }
+});
+
+/* Escape key closes mobile sidebar */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && sidebar.classList.contains('open')) {
+    sidebar.classList.remove('open');
+  }
+});
+
+/* Dynamic year */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* Contact form simulated submit (replace with real API) */
+function simulateContactSubmit(form){
+  const statusEl = document.getElementById('contactStatus');
+  statusEl.style.color = 'var(--text-dim)';
+  statusEl.textContent = 'Sending...';
+  // Basic validation example
+  if(!form.checkValidity()){
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = 'Please complete all required fields.';
+    return;
+  }
+  setTimeout(()=>{
+    statusEl.style.color = 'var(--success)';
+    statusEl.textContent = 'Message sent! We will reply shortly.';
+    form.reset();
+  }, 900);
+}
+
+/* Intersection highlight for sidebar links */
+const navLinks = Array.from(document.querySelectorAll('.nav-group a'));
+const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const id = entry.target.id;
+    const link = navLinks.find(l => l.getAttribute('href') === '#' + id);
+    if(link){
+      if(entry.isIntersecting){
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    }
+  });
+},{ threshold:0.25 });
+sections.forEach(sec => observer.observe(sec));
+
+/* Placeholder for potential dynamic macro update */
+function updateMacros(data){
+  // data = { calories:{current:1420,target:2050}, ... }
+  // Implement DOM patching here
+}
+</script>
+</body>
+</html>
